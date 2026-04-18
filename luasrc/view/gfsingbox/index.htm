@@ -1,0 +1,1418 @@
+<%+header%>
+<style>
+:root {
+  --g-bg:#eef3fb;
+  --g-card:#ffffff;
+  --g-line:#dbe5f2;
+  --g-text:#1f2937;
+  --g-sub:#64748b;
+  --g-blue:#2563eb;
+  --g-blue-soft:#e8f0ff;
+  --g-green:#16a34a;
+  --g-red:#ef4444;
+  --g-orange:#f59e0b;
+  --g-shadow:0 10px 28px rgba(20,40,90,.06);
+}
+.gfs-page { margin: 0 -1rem; }
+.gfs-shell {
+  min-height: calc(100vh - 120px);
+  padding: 14px;
+  background: linear-gradient(180deg, #6c84ff 0, #6c84ff 92px, var(--g-bg) 92px, var(--g-bg) 100%);
+}
+.gfs-app { max-width: 1480px; margin: 0 auto; }
+.gfs-card {
+  background: var(--g-card);
+  border: 1px solid var(--g-line);
+  border-radius: 18px;
+  box-shadow: var(--g-shadow);
+}
+.gfs-topbar {
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  padding: 14px 16px; margin-bottom: 12px;
+}
+.gfs-brand { display:flex; align-items:center; gap:14px; min-width:0; }
+.gfs-logo {
+  width: 44px; height: 44px; border-radius: 14px; display:grid; place-items:center;
+  background: linear-gradient(135deg,#1d74ff,#6b84ff); color:#fff; font-weight:800; font-size: 18px;
+}
+.gfs-brand h2 { margin:0; font-size: 20px; color:var(--g-text); }
+.gfs-brand p { margin:4px 0 0; font-size: 12px; color:var(--g-sub); }
+.gfs-head-right { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.gfs-head-stats { display:flex; gap:10px; flex-wrap:wrap; }
+.gfs-stat {
+  min-width: 84px; padding: 8px 10px; border:1px solid var(--g-line); border-radius:14px; background:#fff;
+}
+.gfs-stat .lab { color:var(--g-sub); font-size:11px; margin-bottom:4px; }
+.gfs-stat .val { font-weight:800; font-size:15px; color:var(--g-text); }
+.gfs-dot { width:10px; height:10px; border-radius:999px; display:inline-block; margin-right:6px; background:#cbd5e1; }
+.gfs-dot.ok { background: var(--g-green); box-shadow: 0 0 0 4px rgba(22,163,74,.12); }
+.gfs-dot.bad { background: var(--g-red); box-shadow: 0 0 0 4px rgba(239,68,68,.12); }
+.gfs-btn {
+  height: 36px; padding: 0 14px; border-radius: 12px; border:1px solid var(--g-line); background:#fff; color:var(--g-text);
+  font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+}
+.gfs-btn:hover { border-color:#bfd0ea; }
+.gfs-btn.primary { background: var(--g-blue); border-color: var(--g-blue); color:#fff; }
+.gfs-btn.green { background: #1ea36b; border-color:#1ea36b; color:#fff; }
+.gfs-btn.red { background: #ef5350; border-color:#ef5350; color:#fff; }
+.gfs-btn.orange { background:#f59e0b; border-color:#f59e0b; color:#fff; }
+.gfs-btn.soft { background:#f8fbff; }
+.gfs-layout { display:grid; grid-template-columns: 228px 1fr; gap:12px; }
+@media (max-width: 1180px) { .gfs-layout { grid-template-columns: 1fr; } }
+.gfs-sidebar { padding: 12px; display:grid; gap:10px; align-content:start; }
+.gfs-section-title { font-size:13px; font-weight:800; color:var(--g-text); margin-bottom:8px; }
+.gfs-nav { display:grid; gap:8px; }
+.gfs-nav-item {
+  display:flex; align-items:center; gap:10px; height: 40px; padding: 0 12px; border-radius: 12px; border:1px solid #edf2f8; background:#f8fbff;
+  color:var(--g-text); font-weight:700; cursor:pointer;
+}
+.gfs-nav-item.active { background: var(--g-blue-soft); color: var(--g-blue); border-color:#cfe0ff; }
+.gfs-nav-item .icon { width:18px; text-align:center; }
+.gfs-segment { display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+.gfs-segment button {
+  height: 36px; border-radius: 12px; border:1px solid var(--g-line); background:#fff; font-weight:800; cursor:pointer;
+}
+.gfs-segment button.active { background: var(--g-blue); border-color:var(--g-blue); color:#fff; }
+.gfs-file-list { display:grid; gap:8px; max-height: 230px; overflow:auto; }
+.gfs-file-item {
+  border:1px solid #edf2f8; background:#fbfdff; border-radius: 12px; padding: 10px 12px; cursor:pointer;
+}
+.gfs-file-item.active { border-color:#b9d0ff; background:#eef4ff; }
+.gfs-file-item .name { font-weight:700; color:var(--g-text); display:flex; justify-content:space-between; gap:8px; }
+.gfs-file-item .meta { margin-top:4px; font-size:11px; color:var(--g-sub); word-break:break-all; }
+.gfs-badge { border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 800; background:#f1f5f9; color:var(--g-sub); }
+.gfs-badge.current { background:#e9f9ef; color:var(--g-green); }
+.gfs-kpis { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; }
+.gfs-kpi { border:1px solid #edf2f8; background:#fbfdff; border-radius:12px; padding: 12px; }
+.gfs-kpi .num { font-size: 20px; font-weight:800; color:var(--g-text); }
+.gfs-kpi .lab { margin-top:4px; color:var(--g-sub); font-size:12px; }
+.gfs-content { display:grid; gap:14px; }
+.gfs-toolbar { padding: 14px; }
+.gfs-toolbar-row { display:grid; grid-template-columns: 1.1fr .9fr .9fr; gap:14px; }
+@media (max-width: 1300px) { .gfs-toolbar-row { grid-template-columns: 1fr; } }
+.gfs-group { border:1px solid #edf2f8; border-radius:14px; padding: 10px; background:#fcfdff; }
+.gfs-group-title { font-size:12px; color:var(--g-sub); margin-bottom:10px; font-weight:800; }
+.gfs-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.gfs-main { padding: 12px; }
+.gfs-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 12px; }
+.gfs-tab {
+  height: 36px; padding: 0 12px; border-radius: 12px; border:1px solid var(--g-line); background:#fff; font-weight:800; cursor:pointer;
+}
+.gfs-tab.active { background: var(--g-blue); border-color: var(--g-blue); color:#fff; }
+.gfs-panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom: 10px; }
+.gfs-panel-title { font-size:18px; font-weight:800; color:var(--g-text); }
+.gfs-path { color:var(--g-sub); font-size:13px; }
+.gfs-hidden { display:none !important; }
+.gfs-summary-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+@media (max-width: 1100px) { .gfs-summary-grid { grid-template-columns: 1fr; } }
+.gfs-table-card { border:1px solid #edf2f8; border-radius: 14px; overflow:hidden; background:#fff; }
+.gfs-table-head { padding: 10px 12px; font-weight:800; color:var(--g-text); border-bottom:1px solid #edf2f8; background:#fbfdff; }
+.gfs-table-wrap { max-height: 520px; overflow:auto; }
+.gfs-table { width:100%; border-collapse: collapse; font-size:12px; }
+.gfs-table th, .gfs-table td { padding: 9px 10px; border-bottom:1px solid #edf2f8; text-align:left; vertical-align:top; }
+.gfs-table th { position: sticky; top:0; background:#fbfdff; color:var(--g-sub); font-weight:800; z-index:1; }
+.gfs-empty { padding: 18px; color:var(--g-sub); font-size:13px; }
+.gfs-editor-wrap { margin-top: 12px; }
+.gfs-editor-toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding: 10px 12px; border:1px solid #edf2f8; border-bottom:none; border-radius: 14px 14px 0 0; background:#fbfdff; }
+.gfs-editor { width:100%; min-height: 520px; border:1px solid #edf2f8; border-radius: 0 0 14px 14px; background:#0d1321; color:#dbe6ff; padding:14px; box-sizing:border-box; font-family: ui-monospace,SFMono-Regular,Consolas,monospace; font-size:13px; line-height:1.5; }
+.gfs-message { display:none; margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-weight:700; }
+.gfs-message.ok { display:block; background:#e9f9ef; color:var(--g-green); border:1px solid #b6e6c5; }
+.gfs-message.bad { display:block; background:#fff0f0; color:var(--g-red); border:1px solid #ffd0d0; }
+.gfs-page-panel { display:none; }
+.gfs-page-panel.active { display:block; }
+.gfs-log-toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.gfs-log-list { display:grid; gap:10px; }
+.gfs-log-item { border:1px solid #edf2f8; border-radius:12px; padding:10px 12px; background:#fff; }
+.gfs-log-meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+.gfs-log-time { color:var(--g-sub); font-size:12px; }
+.gfs-level { font-size:11px; font-weight:800; border-radius:999px; padding:2px 8px; }
+.gfs-level.info { background:#eff6ff; color:#2563eb; }
+.gfs-level.warn { background:#fff7e8; color:#b45309; }
+.gfs-level.error { background:#fff0f0; color:#dc2626; }
+.gfs-level.debug { background:#f1f5f9; color:#475569; }
+.gfs-log-text { color:var(--g-text); font-size:13px; line-height:1.6; word-break:break-word; }
+.gfs-grid-2 { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:14px; }
+@media (max-width: 1100px) { .gfs-grid-2 { grid-template-columns: 1fr; } }
+.gfs-field { display:grid; gap:6px; }
+.gfs-field label { font-size:12px; color:var(--g-sub); font-weight:800; }
+.gfs-input, .gfs-select { width:100%; height:38px; border-radius:12px; border:1px solid var(--g-line); padding:0 12px; box-sizing:border-box; }
+.gfs-help { color:var(--g-sub); font-size:12px; line-height:1.6; }
+
+.gfs-edit-toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.gfs-edit-list { display:grid; gap:12px; }
+.gfs-edit-card { border:1px solid #edf2f8; border-radius:14px; background:#fff; padding:12px; }
+.gfs-edit-card.drag-over { border-color: var(--g-blue); box-shadow: inset 0 0 0 1px rgba(37,99,235,.15); }
+.gfs-card-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.gfs-card-title { font-weight:800; color:var(--g-text); }
+.gfs-card-sub { color:var(--g-sub); font-size:12px; }
+.gfs-card-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.gfs-icon-btn { min-width:34px; height:34px; padding:0 10px; border-radius:10px; border:1px solid var(--g-line); background:#fff; font-weight:800; cursor:pointer; }
+.gfs-icon-btn:hover { border-color:#bfd0ea; }
+.gfs-drag-handle { cursor:grab; user-select:none; }
+.gfs-json-box, .gfs-light-textarea { width:100%; min-height:168px; border:1px solid var(--g-line); border-radius:12px; padding:10px 12px; box-sizing:border-box; font-family: ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; line-height:1.55; background:#fbfdff; color:#0f172a; }
+.gfs-light-textarea { min-height:110px; }
+.gfs-mini-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px; }
+.gfs-small-help { font-size:12px; color:var(--g-sub); }
+.gfs-pill { border-radius:999px; padding:2px 8px; font-size:11px; font-weight:800; background:#eef4ff; color:var(--g-blue); }
+@media (max-width: 900px) { .gfs-mini-grid { grid-template-columns: 1fr; } }
+
+.gfs-code { font-family: ui-monospace,SFMono-Regular,Consolas,monospace; }
+.gfs-summary-grid { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:12px; margin-bottom:12px; }
+.gfs-summary-card { border:1px solid #edf2f8; border-radius:14px; background:#fff; overflow:hidden; }
+.gfs-summary-card.full { grid-column:1 / -1; }
+.gfs-summary-head { padding:10px 12px; font-weight:800; background:#fbfdff; border-bottom:1px solid #edf2f8; }
+.gfs-summary-table { width:100%; border-collapse:collapse; font-size:12px; }
+.gfs-summary-table th, .gfs-summary-table td { padding:8px 10px; border-bottom:1px solid #edf2f8; text-align:left; vertical-align:top; }
+.gfs-summary-table th { color:var(--g-sub); font-weight:800; }
+.gfs-wrap { white-space:normal; word-break:break-word; }
+.gfs-node-tag { font-weight:700; color:var(--g-text); }
+.gfs-editor-wrap { display:grid; gap:12px; }
+.gfs-server-grid { display:grid; grid-template-columns: 1.1fr .8fr 1.3fr .55fr; gap:10px; }
+.gfs-server-grid.secondary { grid-template-columns: 1fr 1fr; margin-top:10px; }
+.gfs-rule-json { min-height:138px; }
+.gfs-ruleset-json { min-height:138px; }
+.gfs-ruleset-grid { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+.gfs-ruleset-grid.secondary { grid-template-columns: 160px minmax(0,1fr); margin-top:10px; }
+.gfs-ruleset-select { width:100%; height:38px; border-radius:12px; border:1px solid var(--g-line); padding:0 12px; box-sizing:border-box; background:#fff; }
+@media (max-width: 900px) { .gfs-ruleset-grid, .gfs-ruleset-grid.secondary { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .gfs-summary-grid { grid-template-columns: 1fr; } .gfs-summary-card.full { grid-column:auto; } }
+@media (max-width: 980px) { .gfs-server-grid, .gfs-server-grid.secondary { grid-template-columns:1fr 1fr; } }
+@media (max-width: 720px) { .gfs-server-grid, .gfs-server-grid.secondary { grid-template-columns:1fr; } }
+</style>
+
+<div class="gfs-page">
+  <div class="gfs-shell">
+    <div class="gfs-app">
+      <div class="gfs-card gfs-topbar">
+        <div class="gfs-brand">
+          <div class="gfs-logo">S</div>
+          <div>
+            <h2>Sing-box 控制台</h2>
+            <p>OpenWrt / 编辑配置 · 切换 TUN / TPROXY · 启停服务 · 查看日志</p>
+          </div>
+        </div>
+        <div class="gfs-head-right">
+          <div class="gfs-head-stats">
+            <div class="gfs-stat"><div class="lab">状态</div><div class="val"><span id="runDot" class="gfs-dot"></span><span id="runText">检测中</span></div></div>
+            <div class="gfs-stat"><div class="lab">模式</div><div class="val" id="currentModeTop">-</div></div>
+            <div class="gfs-stat"><div class="lab">配置文件</div><div class="val" id="activeFileTop">-</div></div>
+            <div class="gfs-stat"><div class="lab">运行时长</div><div class="val" id="uptimeTop">-</div></div>
+          </div>
+          <button class="gfs-btn soft" id="refreshAllBtn">刷新</button>
+          <button class="gfs-btn soft" id="openSettingsBtn">配置向导</button>
+          <button class="gfs-btn primary" id="advancedBtn">高级设置</button>
+        </div>
+      </div>
+
+      <div class="gfs-layout">
+        <aside class="gfs-card gfs-sidebar">
+          <div>
+            <div class="gfs-section-title">运行控制</div>
+            <div class="gfs-nav">
+              <button class="gfs-nav-item active" data-page="overview"><span class="icon">🗂</span>概览</button>
+              <button class="gfs-nav-item" data-page="service"><span class="icon">⚙</span>服务</button>
+              <button class="gfs-nav-item" data-page="logs"><span class="icon">📝</span>日志</button>
+              <button class="gfs-nav-item" data-page="settings"><span class="icon">🔧</span>设置</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="gfs-section-title">模式切换</div>
+            <div class="gfs-segment">
+              <button id="switchTunBtn">TUN</button>
+              <button id="switchTproxyBtn">TPROXY</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="gfs-section-title">配置文件</div>
+            <div class="gfs-file-list" id="configFileList"></div>
+          </div>
+
+          <div>
+            <div class="gfs-section-title">节点与策略</div>
+            <div class="gfs-kpis">
+              <div class="gfs-kpi"><div class="num" id="kpiNodes">0</div><div class="lab">节点总数</div></div>
+              <div class="gfs-kpi"><div class="num" id="kpiSelectors">0</div><div class="lab">出站策略</div></div>
+              <div class="gfs-kpi"><div class="num" id="kpiDns">0</div><div class="lab">DNS 服务器</div></div>
+              <div class="gfs-kpi"><div class="num" id="kpiRulesets">0</div><div class="lab">规则集</div></div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="gfs-content">
+          <div id="msg" class="gfs-message"></div>
+
+          <div class="gfs-page-panel active" id="page-overview">
+            <div class="gfs-card gfs-toolbar">
+              <div class="gfs-toolbar-row">
+                <div class="gfs-group">
+                  <div class="gfs-group-title">配置操作</div>
+                  <div class="gfs-actions">
+                    <button class="gfs-btn" id="formatBtn">格式化</button>
+                    <button class="gfs-btn" id="validateBtn">校验 JSON</button>
+                    <button class="gfs-btn" id="saveBtn">保存</button>
+                    <button class="gfs-btn primary" id="saveRestartBtn">保存并启用</button>
+                  </div>
+                </div>
+                <div class="gfs-group">
+                  <div class="gfs-group-title">服务操作</div>
+                  <div class="gfs-actions">
+                    <button class="gfs-btn green" id="startBtn">启动</button>
+                    <button class="gfs-btn red" id="stopBtn">停止</button>
+                    <button class="gfs-btn orange" id="restartBtn">重启</button>
+                  </div>
+                </div>
+                <div class="gfs-group">
+                  <div class="gfs-group-title">更多操作</div>
+                  <div class="gfs-actions">
+                    <button class="gfs-btn" id="enableBtn">开启自启</button>
+                    <button class="gfs-btn" id="disableBtn">取消自启</button>
+                    <button class="gfs-btn" id="exportBtn">导出当前配置</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="gfs-card gfs-main">
+              <div class="gfs-tabs">
+                <button class="gfs-tab active" data-tab="json" id="jsonTabBtn">配置文件</button>
+                <button class="gfs-tab" data-tab="dnsRules">DNS 规则</button>
+                <button class="gfs-tab" data-tab="dnsServers">DNS 服务器</button>
+                <button class="gfs-tab" data-tab="routeRules">路由规则</button>
+                <button class="gfs-tab" data-tab="ruleSets">规则集</button>
+              </div>
+
+              <div class="gfs-panel-head">
+                <div>
+                  <div class="gfs-panel-title" id="panelTitle">配置编辑</div>
+                  <div class="gfs-path gfs-code" id="configPath">/etc/sing-box/config.json</div>
+                </div>
+                <div class="gfs-actions">
+                  <span class="gfs-badge current gfs-json-only" id="savedBadge">已保存</span>
+                  <button class="gfs-btn gfs-json-only" id="fullscreenBtn">全屏编辑</button>
+                  <label class="gfs-btn gfs-json-only" for="fileInput">导入本地 JSON</label>
+                </div>
+              </div>
+
+              <div id="view-json" class="tab-view">
+                <div class="gfs-summary-grid">
+                  <div class="gfs-summary-card">
+                    <div class="gfs-summary-head">入站 / Inbounds</div>
+                    <div class="gfs-table-wrap">
+                      <table class="gfs-summary-table">
+                        <thead><tr><th>类型</th><th>标签</th><th>监听 / 地址</th><th>补充</th></tr></thead>
+                        <tbody id="inboundSummaryBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="gfs-summary-card">
+                    <div class="gfs-summary-head">出站节点</div>
+                    <div class="gfs-table-wrap">
+                      <table class="gfs-summary-table">
+                        <thead><tr><th>标签</th><th>类型</th><th>地址</th><th>端口</th></tr></thead>
+                        <tbody id="outboundSummaryBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="gfs-summary-card full">
+                    <div class="gfs-summary-head">规则集</div>
+                    <div class="gfs-table-wrap">
+                      <table class="gfs-summary-table">
+                        <thead><tr><th>标签</th><th>类型</th><th>来源</th><th>下载出口</th></tr></thead>
+                        <tbody id="rulesetSummaryBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+                <div class="gfs-editor-wrap" id="editorWrap">
+                  <div class="gfs-editor-toolbar">
+                    <div>
+                      <div class="gfs-path gfs-code" id="editorPathMini">/etc/sing-box/config.json</div>
+                      <div class="gfs-help">这里显示当前实际生效的完整配置文件。切到 TUN / TPROXY 后会自动切到对应 JSON，并从文件开头显示。</div>
+                    </div>
+                    <div class="gfs-help">JSON 配置</div>
+                  </div>
+                  <textarea id="editor" class="gfs-editor" spellcheck="false"></textarea>
+                </div>
+              </div>
+
+              <div id="view-dnsRules" class="tab-view gfs-hidden">
+                <div class="gfs-edit-toolbar">
+                  <div class="gfs-small-help">这里编辑 <span class="gfs-code">dns.rules</span>。支持拖动排序，保存后会写回当前实际配置文件。</div>
+                  <div class="gfs-actions">
+                    <button class="gfs-btn" id="addDnsRuleBtn">新增 DNS 规则</button>
+                  </div>
+                </div>
+                <div class="gfs-edit-list" id="dnsRuleEditorList"></div>
+              </div>
+
+              <div id="view-dnsServers" class="tab-view gfs-hidden">
+                <div class="gfs-edit-toolbar">
+                  <div class="gfs-small-help">这里编辑 <span class="gfs-code">dns.servers</span>。保存后会写回当前实际配置文件。</div>
+                  <div class="gfs-actions">
+                    <button class="gfs-btn" id="addDnsServerBtn">新增 DNS 服务器</button>
+                  </div>
+                </div>
+                <div class="gfs-edit-list" id="dnsServerEditorList"></div>
+              </div>
+
+              <div id="view-routeRules" class="tab-view gfs-hidden">
+                <div class="gfs-edit-toolbar">
+                  <div class="gfs-small-help">这里编辑 <span class="gfs-code">route.rules</span>。支持拖动排序，保存后会写回当前实际配置文件。</div>
+                  <div class="gfs-actions">
+                    <button class="gfs-btn" id="addRouteRuleBtn">新增路由规则</button>
+                  </div>
+                </div>
+                <div class="gfs-edit-list" id="routeRuleEditorList"></div>
+              </div>
+
+              <div id="view-ruleSets" class="tab-view gfs-hidden">
+                <div class="gfs-edit-toolbar">
+                  <div class="gfs-small-help">这里编辑 <span class="gfs-code">route.rule_set</span>。保存后会写回当前实际配置文件。</div>
+                  <div class="gfs-actions">
+                    <button class="gfs-btn" id="addRuleSetBtn">新增规则集</button>
+                  </div>
+                </div>
+                <div class="gfs-edit-list" id="ruleSetEditorList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gfs-page-panel" id="page-service">
+            <div class="gfs-card gfs-main">
+              <div class="gfs-panel-title" style="margin-bottom:12px;">服务管理</div>
+              <div class="gfs-grid-2">
+                <div class="gfs-table-card">
+                  <div class="gfs-table-head">当前状态</div>
+                  <div style="padding:14px;" class="gfs-help">
+                    <p><b>运行状态：</b><span id="serviceRunText">-</span></p>
+                    <p><b>当前模式：</b><span id="serviceModeText">-</span></p>
+                    <p><b>当前配置：</b><span id="serviceFileText" class="gfs-code">-</span></p>
+                    <p><b>开机自启：</b><span id="serviceEnableText">-</span></p>
+                  </div>
+                </div>
+                <div class="gfs-table-card">
+                  <div class="gfs-table-head">常用操作</div>
+                  <div style="padding:14px;" class="gfs-actions">
+                    <button class="gfs-btn green" id="startBtn2">启动</button>
+                    <button class="gfs-btn red" id="stopBtn2">停止</button>
+                    <button class="gfs-btn orange" id="restartBtn2">重启</button>
+                    <button class="gfs-btn" id="enableBtn2">开启自启</button>
+                    <button class="gfs-btn" id="disableBtn2">取消自启</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gfs-page-panel" id="page-logs">
+            <div class="gfs-card gfs-main">
+              <div class="gfs-panel-head">
+                <div>
+                  <div class="gfs-panel-title">运行日志</div>
+                  <div class="gfs-help">只有进入“日志”页时才加载日志，并尽量转成中文可读提示。</div>
+                </div>
+                <div class="gfs-actions">
+                  <select id="logLines" class="gfs-select" style="width:auto;">
+                    <option value="100">最近 100 行</option>
+                    <option value="200" selected>最近 200 行</option>
+                    <option value="300">最近 300 行</option>
+                    <option value="500">最近 500 行</option>
+                  </select>
+                  <button class="gfs-btn" id="logsBtn">刷新日志</button>
+                </div>
+              </div>
+              <div class="gfs-log-list" id="logListWrap"></div>
+            </div>
+          </div>
+
+          <div class="gfs-page-panel" id="page-settings">
+            <div class="gfs-card gfs-main">
+              <div class="gfs-panel-title" style="margin-bottom:12px;">设置与订阅</div>
+              <div class="gfs-grid-2">
+                <div class="gfs-table-card">
+                  <div class="gfs-table-head">订阅 / 节点导入</div>
+                  <div style="padding:14px;" class="gfs-field">
+                    <label for="subscriptionName">名称</label>
+                    <input id="subscriptionName" class="gfs-input" placeholder="默认订阅" />
+                    <label for="subscriptionUrl">支持三种输入</label>
+                    <textarea id="subscriptionUrl" class="gfs-light-textarea" placeholder="1. 订阅地址
+http://host/sub/xxxx
+
+2. sing-box JSON 订阅
+http://host/sub/xxxx?format=json
+
+3. 单个节点链接
+vless://..."></textarea>
+                    <div class="gfs-actions">
+                      <button class="gfs-btn" id="subscriptionSaveBtn">保存输入</button>
+                      <button class="gfs-btn" id="subscriptionFetchBtn">导入到编辑器</button>
+                      <button class="gfs-btn primary" id="subscriptionApplyBtn">导入并写入当前文件</button>
+                    </div>
+                    <div class="gfs-help">支持：普通订阅地址、返回 sing-box JSON 的订阅地址、单个 vless:// 节点链接。普通订阅会自动识别 base64/明文节点列表，并合并到当前配置的 outbounds 与可用节点策略组中。</div>
+                    <div class="gfs-help"><b>上次更新时间：</b><span id="subscriptionLastUpdate">-</span></div>
+                    <div class="gfs-help"><b>上次结果：</b><span id="subscriptionLastResult">-</span></div>
+                  </div>
+                </div>
+                <div class="gfs-table-card">
+                  <div class="gfs-table-head">当前文件路径</div>
+                  <div style="padding:14px;" class="gfs-help">
+                    <p><b>活动配置链接：</b><span id="settingsConfigPath" class="gfs-code">-</span></p>
+                    <p><b>TUN 配置文件：</b><span id="settingsTunPath" class="gfs-code">-</span></p>
+                    <p><b>TPROXY 配置文件：</b><span id="settingsTproxyPath" class="gfs-code">-</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <input id="fileInput" type="file" accept="application/json,.json" class="gfs-hidden" />
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const urls = {
+    status: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "status")%>',
+    configGet: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "config_get")%>',
+    configSave: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "config_save")%>',
+    validate: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "validate")%>',
+    service: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "service")%>',
+    logs: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "logs")%>',
+    importUrl: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "import_url")%>',
+    subscriptionGet: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "subscription_get")%>',
+    subscriptionSave: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "subscription_save")%>',
+    subscriptionFetch: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "subscription_fetch")%>',
+    switchMode: '<%=luci.dispatcher.build_url("admin", "services", "gfsingbox", "switch_mode")%>'
+  };
+
+  const state = {
+    page: 'overview',
+    tab: 'json',
+    activeMode: 'unknown',
+    dirty: false,
+    configObj: null,
+    activePath: '/etc/sing-box/config.json',
+    drag: null
+  };
+
+  const el = {
+    msg: document.getElementById('msg'),
+    runDot: document.getElementById('runDot'),
+    runText: document.getElementById('runText'),
+    currentModeTop: document.getElementById('currentModeTop'),
+    activeFileTop: document.getElementById('activeFileTop'),
+    uptimeTop: document.getElementById('uptimeTop'),
+    configFileList: document.getElementById('configFileList'),
+    switchTunBtn: document.getElementById('switchTunBtn'),
+    switchTproxyBtn: document.getElementById('switchTproxyBtn'),
+    editor: document.getElementById('editor'),
+    savedBadge: document.getElementById('savedBadge'),
+    configPath: document.getElementById('configPath'),
+    editorPathMini: document.getElementById('editorPathMini'),
+    dnsRuleEditorList: document.getElementById('dnsRuleEditorList'),
+    dnsServerEditorList: document.getElementById('dnsServerEditorList'),
+    routeRuleEditorList: document.getElementById('routeRuleEditorList'),
+    ruleSetEditorList: document.getElementById('ruleSetEditorList'),
+    inboundSummaryBody: document.getElementById('inboundSummaryBody'),
+    outboundSummaryBody: document.getElementById('outboundSummaryBody'),
+    rulesetSummaryBody: document.getElementById('rulesetSummaryBody'),
+    logListWrap: document.getElementById('logListWrap'),
+    panelTitle: document.getElementById('panelTitle'),
+    jsonTabBtn: document.getElementById('jsonTabBtn')
+  };
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function showMessage(text, ok) {
+    el.msg.textContent = text || '';
+    el.msg.className = 'gfs-message ' + (ok ? 'ok' : 'bad');
+  }
+
+  function clearMessage() {
+    el.msg.className = 'gfs-message';
+    el.msg.textContent = '';
+  }
+
+  function fmtDuration(sec) {
+    const n = Number(sec || 0);
+    if (!n) return '-';
+    const d = Math.floor(n / 86400), h = Math.floor((n % 86400) / 3600), m = Math.floor((n % 3600) / 60), s = n % 60;
+    if (d > 0) return d + '天 ' + String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+
+  function prettyMode(mode) {
+    if (mode === 'tun') return 'TUN';
+    if (mode === 'tproxy') return 'TPROXY';
+    if (mode === 'mixed') return '混合';
+    return '未知';
+  }
+
+  function toList(v) {
+    if (Array.isArray(v)) return v;
+    if (v == null || v === false) return [];
+    if (typeof v === 'object') return Object.keys(v).sort().map(function(k){ return v[k]; });
+    return [v];
+  }
+
+  function compact(v) {
+    if (Array.isArray(v)) return v.join(', ');
+    if (v && typeof v === 'object') return JSON.stringify(v);
+    return v == null || v === '' ? '-' : String(v);
+  }
+
+  function forEachNode(selector, fn) {
+    Array.prototype.forEach.call(document.querySelectorAll(selector), fn);
+  }
+
+  function safeClone(obj) {
+    return JSON.parse(JSON.stringify(obj || {}));
+  }
+
+  function ensureConfigObj(obj) {
+    const cfg = (obj && typeof obj === 'object') ? obj : {};
+    if (!cfg.dns || typeof cfg.dns !== 'object') cfg.dns = {};
+    if (!Array.isArray(cfg.dns.servers)) cfg.dns.servers = [];
+    if (!Array.isArray(cfg.dns.rules)) cfg.dns.rules = [];
+    if (!cfg.route || typeof cfg.route !== 'object') cfg.route = {};
+    if (!Array.isArray(cfg.route.rules)) cfg.route.rules = [];
+    if (!Array.isArray(cfg.route.rule_set)) cfg.route.rule_set = [];
+    if (!Array.isArray(cfg.outbounds)) cfg.outbounds = [];
+    if (!Array.isArray(cfg.inbounds)) cfg.inbounds = [];
+    return cfg;
+  }
+
+  function setDirty(flag) {
+    state.dirty = !!flag;
+    el.savedBadge.textContent = state.dirty ? '未保存' : '已保存';
+    el.savedBadge.className = 'gfs-badge ' + (state.dirty ? '' : 'current') + ' gfs-json-only' + (state.tab !== 'json' ? ' hidden' : '');
+  }
+
+  function syncEditorFromObject(markDirty) {
+    ensureConfigObj(state.configObj);
+    el.editor.value = JSON.stringify(state.configObj, null, 2);
+    if (state.tab === 'json') { el.editor.scrollTop = 0; el.editor.selectionStart = 0; el.editor.selectionEnd = 0; }
+    if (markDirty) setDirty(true);
+    renderStatsFromConfig();
+    renderJsonSummary();
+  }
+
+  function parseEditorToState() {
+    let parsed;
+    try {
+      parsed = JSON.parse(el.editor.value || '{}');
+    } catch (e) {
+      throw new Error('JSON 语法不正确：' + e.message);
+    }
+    state.configObj = ensureConfigObj(parsed);
+    return state.configObj;
+  }
+
+  function deriveModeFromConfig(obj) {
+    const cfg = ensureConfigObj(obj);
+    let hasTun = false, hasTproxy = false;
+    toList(cfg.inbounds).forEach(function(ib){
+      if (!ib || typeof ib !== 'object') return;
+      if (ib.type === 'tun') hasTun = true;
+      if (ib.type === 'tproxy') hasTproxy = true;
+    });
+    if (hasTun && !hasTproxy) return 'tun';
+    if (hasTproxy && !hasTun) return 'tproxy';
+    if (hasTun && hasTproxy) return 'mixed';
+    return 'unknown';
+  }
+
+  function currentModeLabel() {
+    return state.activeMode === 'tproxy' ? 'TPROXY 配置' : 'TUN 配置';
+  }
+
+  function updatePanelHeader(tab) {
+    let title = currentModeLabel() + ' · JSON 配置';
+    if (tab === 'dnsRules') title = 'DNS 规则编辑器';
+    if (tab === 'dnsServers') title = 'DNS 服务器编辑器';
+    if (tab === 'routeRules') title = '路由规则编辑器';
+    if (tab === 'ruleSets') title = '规则集编辑器';
+    el.panelTitle.textContent = title;
+    forEachNode('.gfs-json-only', function(node){ node.classList.toggle('hidden', tab !== 'json'); });
+  }
+
+  function renderFiles(files) {
+    el.configFileList.innerHTML = '';
+    toList(files).forEach(function(file) {
+      file = file || {};
+      const div = document.createElement('div');
+      div.className = 'gfs-file-item' + (file.active ? ' active' : '');
+      div.innerHTML = '<div class="name">' + escapeHtml(file.name || '-') +
+        '<span class="gfs-badge ' + (file.active ? 'current' : '') + '">' + escapeHtml(file.active ? '当前' : prettyMode(file.mode)) + '</span></div>' +
+        '<div class="meta">' + escapeHtml(file.path || '-') + '</div>';
+      el.configFileList.appendChild(div);
+    });
+    if (!el.configFileList.children.length) el.configFileList.innerHTML = '<div class="gfs-file-item"><div class="meta">未发现 JSON 配置文件</div></div>';
+  }
+
+  function countNodes(outbounds) {
+    return toList(outbounds).filter(function(ob) {
+      ob = ob || {};
+      if (!ob.tag) return false;
+      const t = ob.type || '';
+      if (['selector','urltest','fallback','direct','block','dns'].indexOf(t) >= 0) return false;
+      return !!(ob.server || t === 'wireguard' || t === 'socks' || t === 'http' || t === 'hysteria2' || t === 'tuic' || t === 'trojan' || t === 'vmess' || t === 'vless' || t === 'shadowsocks');
+    }).length;
+  }
+
+  function countSelectors(outbounds) {
+    return toList(outbounds).filter(function(ob){ return ob && ['selector','urltest','fallback'].indexOf(ob.type) >= 0; }).length;
+  }
+
+  function countRuleSets(route) {
+    return toList(route && route.rule_set).length;
+  }
+
+  function renderStatsFromConfig() {
+    const cfg = ensureConfigObj(state.configObj);
+    document.getElementById('kpiNodes').textContent = countNodes(cfg.outbounds);
+    document.getElementById('kpiSelectors').textContent = countSelectors(cfg.outbounds);
+    document.getElementById('kpiDns').textContent = toList(cfg.dns && cfg.dns.servers).length;
+    document.getElementById('kpiRulesets').textContent = countRuleSets(cfg.route);
+  }
+
+
+  function renderRowset(tbody, rows, emptyText) {
+    tbody.innerHTML = '';
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="gfs-empty">' + escapeHtml(emptyText) + '</td></tr>';
+      return;
+    }
+    rows.forEach(function(cols) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = cols.map(function(col){ return '<td class="gfs-wrap">' + escapeHtml(col == null ? '-' : String(col)) + '</td>'; }).join('');
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderJsonSummary() {
+    const cfg = ensureConfigObj(state.configObj);
+    const inboundRows = toList(cfg.inbounds).map(function(ib){
+      ib = ib || {};
+      const listen = compact(ib.listen || ib.interface_name || ib.server || ib.tag || '-');
+      const extra = compact(ib.listen_port || ib.server_port || ib.override_port || ib.stack || ib.network || '-');
+      return [ib.type || '-', ib.tag || '-', listen, extra];
+    });
+    renderRowset(el.inboundSummaryBody, inboundRows, '当前没有入站。');
+
+    const outboundRows = toList(cfg.outbounds).filter(function(ob){
+      ob = ob || {};
+      if (!ob.tag) return false;
+      return ['selector','urltest','fallback','direct','block','dns'].indexOf(ob.type || '') < 0;
+    }).map(function(ob){
+      return [ob.tag || '-', ob.type || '-', ob.server || ob.endpoint || '-', ob.server_port || ob.port || '-'];
+    });
+    renderRowset(el.outboundSummaryBody, outboundRows, '当前没有可显示的出站节点。');
+
+    const ruleSetRows = toList(cfg.route && cfg.route.rule_set).map(function(rs){
+      rs = rs || {};
+      return [rs.tag || '-', rs.type || '-', rs.url || rs.path || rs.local || '-', rs.download_detour || '-'];
+    });
+    renderRowset(el.rulesetSummaryBody, ruleSetRows, '当前没有规则集。');
+  }
+
+  function renderModeStatus(data) {
+    const running = !!data.running;
+    el.runDot.className = 'gfs-dot ' + (running ? 'ok' : 'bad');
+    el.runText.textContent = running ? '运行中' : '已停止';
+    const mode = data.current_mode && data.current_mode !== '' ? data.current_mode : deriveModeFromConfig(state.configObj);
+    const activeTarget = data.active_target || state.activePath || '/etc/sing-box/config.json';
+    el.currentModeTop.textContent = prettyMode(mode);
+    el.activeFileTop.textContent = activeTarget.split('/').pop() || '-';
+    el.uptimeTop.textContent = fmtDuration(data.uptime_seconds);
+    state.activeMode = mode || 'unknown';
+    el.switchTunBtn.classList.toggle('active', data.current_mode === 'tun');
+    el.switchTproxyBtn.classList.toggle('active', data.current_mode === 'tproxy');
+    el.switchTunBtn.disabled = data.tun_config_mode !== 'tun';
+    el.switchTproxyBtn.disabled = data.tproxy_config_mode !== 'tproxy';
+    document.getElementById('serviceRunText').textContent = running ? '运行中' : '已停止';
+    document.getElementById('serviceModeText').textContent = prettyMode(mode);
+    document.getElementById('serviceFileText').textContent = activeTarget || '-';
+    document.getElementById('serviceEnableText').textContent = data.enabled ? '已开启' : '未开启';
+    document.getElementById('settingsConfigPath').textContent = data.config_path || '-';
+    document.getElementById('settingsTunPath').textContent = data.tun_config_path || '-';
+    document.getElementById('settingsTproxyPath').textContent = data.tproxy_config_path || '-';
+    el.jsonTabBtn.textContent = currentModeLabel();
+    updatePanelHeader(state.tab);
+    renderSubscriptionInfo(data.subscription || {});
+  }
+
+  function renderSubscriptionInfo(sub) {
+    sub = sub || {};
+    var nameEl = document.getElementById('subscriptionName');
+    var urlEl = document.getElementById('subscriptionUrl');
+    if (nameEl && !nameEl.dataset.touched) nameEl.value = sub.name || '';
+    if (urlEl && !urlEl.dataset.touched) urlEl.value = sub.url || '';
+    document.getElementById('subscriptionLastUpdate').textContent = sub.last_update || '-';
+    document.getElementById('subscriptionLastResult').textContent = sub.last_result || '-';
+  }
+
+  function ruleSummary(rule, kind) {
+    rule = rule || {};
+    if (kind === 'dns') {
+      return compact(rule.rule_set || rule.domain || rule.geosite || rule.geoip || rule.query_type || rule.protocol || rule.clash_mode) + ' → ' + compact(rule.action || rule.server || rule.outbound || rule.rcode);
+    }
+    return compact(rule.rule_set || rule.domain || rule.geosite || rule.geoip || rule.protocol || rule.network || rule.action) + ' → ' + compact(rule.outbound || rule.action || rule.server);
+  }
+
+  function ruleSetSummary(item) {
+    item = item || {};
+    return compact(item.tag) + ' · ' + compact(item.format || 'binary') + ' · ' + compact(item.url || '-');
+  }
+
+  function createRuleCard(kind, rule, index) {
+    const card = document.createElement('div');
+    card.className = 'gfs-edit-card';
+    card.draggable = true;
+    card.dataset.index = index;
+    card.dataset.kind = kind;
+    card.innerHTML = '<div class="gfs-card-head">' +
+      '<div><div class="gfs-card-title"><span class="gfs-drag-handle">↕</span> ' + (kind === 'dns' ? 'DNS 规则 #' : '路由规则 #') + (index + 1) + '</div>' +
+      '<div class="gfs-card-sub">' + escapeHtml(ruleSummary(rule, kind)) + '</div></div>' +
+      '<div class="gfs-card-actions">' +
+      '<button class="gfs-icon-btn" data-act="delete">删除</button></div></div>' +
+      '<textarea class="gfs-json-box gfs-rule-json rule-json" spellcheck="false">' + escapeHtml(JSON.stringify(rule || {}, null, 2)) + '</textarea>' +
+      '<div class="gfs-small-help">支持直接编辑单条规则 JSON。拖动卡片可以调整顺序。</div>';
+    card.addEventListener('dragstart', function() {
+      state.drag = { kind: kind, index: index };
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', function() {
+      state.drag = null;
+      card.classList.remove('dragging');
+      card.classList.remove('drag-over');
+    });
+    card.addEventListener('dragover', function(ev) { ev.preventDefault(); card.classList.add('drag-over'); });
+    card.addEventListener('dragleave', function() { card.classList.remove('drag-over'); });
+    card.addEventListener('drop', function(ev) {
+      ev.preventDefault();
+      card.classList.remove('drag-over');
+      if (!state.drag || state.drag.kind !== kind || state.drag.index === index) return;
+      reorderRule(kind, state.drag.index, index);
+    });
+    card.querySelector('[data-act="delete"]').addEventListener('click', function() {
+      if (kind === 'dns') {
+        state.configObj.dns.rules.splice(index, 1);
+        renderDnsRulesEditor();
+      } else {
+        state.configObj.route.rules.splice(index, 1);
+        renderRouteRulesEditor();
+      }
+      syncEditorFromObject(true);
+    });
+    card.querySelector('.rule-json').addEventListener('input', function() { setDirty(true); });
+    return card;
+  }
+
+  function ruleArray(kind) {
+    ensureConfigObj(state.configObj);
+    return kind === 'dns' ? state.configObj.dns.rules : state.configObj.route.rules;
+  }
+
+  function readRuleEditors(kind) {
+    const selector = kind === 'dns' ? '#dnsRuleEditorList .rule-json' : '#routeRuleEditorList .rule-json';
+    const arr = [];
+    let error = null;
+    forEachNode(selector, function(node) {
+      if (error) return;
+      const raw = node.value.trim();
+      if (!raw) return arr.push({});
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('必须是对象');
+        arr.push(parsed);
+      } catch (e) {
+        error = e;
+      }
+    });
+    if (error) throw new Error((kind === 'dns' ? 'DNS 规则' : '路由规则') + '里有 JSON 语法错误：' + error.message);
+    return arr;
+  }
+
+  function syncRuleEditors(kind) {
+    const arr = readRuleEditors(kind);
+    if (kind === 'dns') state.configObj.dns.rules = arr;
+    else state.configObj.route.rules = arr;
+    syncEditorFromObject(true);
+  }
+
+  function reorderRule(kind, fromIndex, toIndex) {
+    const arr = readRuleEditors(kind);
+    const item = arr.splice(fromIndex, 1)[0];
+    arr.splice(toIndex, 0, item);
+    if (kind === 'dns') state.configObj.dns.rules = arr; else state.configObj.route.rules = arr;
+    syncEditorFromObject(true);
+    if (kind === 'dns') renderDnsRulesEditor(); else renderRouteRulesEditor();
+  }
+
+  function renderDnsRulesEditor() {
+    ensureConfigObj(state.configObj);
+    el.dnsRuleEditorList.innerHTML = '';
+    if (!state.configObj.dns.rules.length) {
+      el.dnsRuleEditorList.innerHTML = '<div class="gfs-empty">当前没有 DNS 规则，点右上角“新增 DNS 规则”开始添加。</div>';
+      return;
+    }
+    state.configObj.dns.rules.forEach(function(rule, index) {
+      el.dnsRuleEditorList.appendChild(createRuleCard('dns', rule, index));
+    });
+  }
+
+  function normalizeServerEditor(root) {
+    const extra = root.querySelector('.dns-server-extra').value.trim();
+    let extraObj = {};
+    if (extra) {
+      extraObj = JSON.parse(extra);
+      if (!extraObj || typeof extraObj !== 'object' || Array.isArray(extraObj)) throw new Error('DNS 服务器额外字段必须是对象');
+    }
+    const base = Object.assign({}, extraObj);
+    function setText(key, val) { if (val !== '') base[key] = val; else delete base[key]; }
+    setText('tag', root.querySelector('[name="tag"]').value.trim());
+    setText('type', root.querySelector('[name="type"]').value.trim());
+    setText('server', root.querySelector('[name="server"]').value.trim());
+    const portRaw = root.querySelector('[name="server_port"]').value.trim();
+    if (portRaw !== '') base.server_port = Number(portRaw); else delete base.server_port;
+    setText('detour', root.querySelector('[name="detour"]').value.trim());
+    setText('domain_resolver', root.querySelector('[name="domain_resolver"]').value.trim());
+    return base;
+  }
+
+  function splitServerFields(server) {
+    server = safeClone(server || {});
+    const common = {
+      tag: server.tag || '',
+      type: server.type || '',
+      server: server.server || '',
+      server_port: server.server_port == null ? '' : server.server_port,
+      detour: server.detour || '',
+      domain_resolver: server.domain_resolver || ''
+    };
+    delete server.tag; delete server.type; delete server.server; delete server.server_port; delete server.detour; delete server.domain_resolver;
+    return { common: common, extra: server };
+  }
+
+  function createDnsServerCard(server, index) {
+    const parts = splitServerFields(server);
+    const card = document.createElement('div');
+    card.className = 'gfs-edit-card';
+    card.innerHTML = '<div class="gfs-card-head">' +
+      '<div><div class="gfs-card-title">DNS 服务器 #' + (index + 1) + '</div><div class="gfs-card-sub">' + escapeHtml((parts.common.tag || '-') + ' · ' + (parts.common.type || '-')) + '</div></div>' +
+      '<div class="gfs-card-actions"><button class="gfs-icon-btn" data-act="delete">删除</button></div></div>' +
+      '<div class="gfs-server-grid">' +
+        '<div class="gfs-field"><label>标签 tag</label><input class="gfs-input" name="tag" value="' + escapeHtml(parts.common.tag) + '" /></div>' +
+        '<div class="gfs-field"><label>类型 type</label><input class="gfs-input" name="type" value="' + escapeHtml(parts.common.type) + '" placeholder="udp / tls / https ..." /></div>' +
+        '<div class="gfs-field"><label>地址 server</label><input class="gfs-input" name="server" value="' + escapeHtml(parts.common.server) + '" /></div>' +
+        '<div class="gfs-field"><label>端口 server_port</label><input class="gfs-input" name="server_port" value="' + escapeHtml(parts.common.server_port) + '" /></div>' +
+      '</div>' +
+      '<div class="gfs-server-grid secondary">' +
+        '<div class="gfs-field"><label>detour</label><input class="gfs-input" name="detour" value="' + escapeHtml(parts.common.detour) + '" /></div>' +
+        '<div class="gfs-field"><label>domain_resolver</label><input class="gfs-input" name="domain_resolver" value="' + escapeHtml(parts.common.domain_resolver) + '" /></div>' +
+      '</div>' +
+      '<div class="gfs-field" style="margin-top:10px;"><label>其他 JSON 字段（可选）</label><textarea class="gfs-light-textarea dns-server-extra" spellcheck="false">' + escapeHtml(JSON.stringify(parts.extra, null, 2)) + '</textarea></div>' +
+      '<div class="gfs-small-help">常用字段单独编辑，不常见字段放在“其他 JSON 字段”里。</div>';
+    card.querySelector('[data-act="delete"]').addEventListener('click', function() {
+      state.configObj.dns.servers.splice(index, 1);
+      renderDnsServersEditor();
+      syncEditorFromObject(true);
+    });
+    Array.prototype.forEach.call(card.querySelectorAll('input, textarea'), function(node) {
+      node.addEventListener('input', function(){ setDirty(true); });
+    });
+    return card;
+  }
+
+  function readDnsServerEditors() {
+    const arr = [];
+    let error = null;
+    forEachNode('#dnsServerEditorList .gfs-edit-card', function(card) {
+      if (error) return;
+      try { arr.push(normalizeServerEditor(card)); } catch (e) { error = e; }
+    });
+    if (error) throw new Error('DNS 服务器配置有误：' + error.message);
+    return arr;
+  }
+
+  function syncDnsServersEditor() {
+    ensureConfigObj(state.configObj);
+    state.configObj.dns.servers = readDnsServerEditors();
+    syncEditorFromObject(true);
+  }
+
+  function renderDnsServersEditor() {
+    ensureConfigObj(state.configObj);
+    el.dnsServerEditorList.innerHTML = '';
+    if (!state.configObj.dns.servers.length) {
+      el.dnsServerEditorList.innerHTML = '<div class="gfs-empty">当前没有 DNS 服务器，点右上角“新增 DNS 服务器”开始添加。</div>';
+      return;
+    }
+    state.configObj.dns.servers.forEach(function(server, index) {
+      el.dnsServerEditorList.appendChild(createDnsServerCard(server, index));
+    });
+  }
+
+  function collectOutboundChoices() {
+    const tags = [];
+    toList((state.configObj || {}).outbounds).forEach(function(ob){
+      ob = ob || {};
+      if (ob.tag) tags.push(String(ob.tag));
+    });
+    return uniq(tags);
+  }
+
+  function createSelectOptions(options, current) {
+    const list = uniq((options || []).concat(current ? [String(current)] : []));
+    return ['<option value="">未选择</option>'].concat(list.map(function(opt){
+      const selected = String(current || '') === String(opt) ? ' selected' : '';
+      return '<option value="' + escapeHtml(String(opt)) + '"' + selected + '>' + escapeHtml(String(opt)) + '</option>';
+    })).join('');
+  }
+
+  function normalizeRuleSetEditor(root) {
+    const item = { type: 'remote' };
+    item.tag = root.querySelector('[name="tag"]').value.trim();
+    item.url = root.querySelector('[name="url"]').value.trim();
+    item.format = root.querySelector('[name="format"]').value || 'binary';
+    const detour = root.querySelector('[name="download_detour"]').value.trim();
+    if (detour) item.download_detour = detour;
+    return item;
+  }
+
+
+  function createRuleSetCard(item, index) {
+    item = item || {};
+    const card = document.createElement('div');
+    card.className = 'gfs-edit-card';
+    card.draggable = true;
+    card.dataset.index = index;
+    card.dataset.kind = 'ruleset';
+    const detourOptions = createSelectOptions(collectOutboundChoices(), item.download_detour || '');
+    const formatOptions = '<option value="binary"' + ((item.format || 'binary') === 'binary' ? ' selected' : '') + '>binary</option><option value="source"' + ((item.format || 'binary') === 'source' ? ' selected' : '') + '>source</option>';
+    card.innerHTML = '<div class="gfs-card-head">' +
+      '<div><div class="gfs-card-title"><span class="gfs-drag-handle">↕</span> 规则集 #' + (index + 1) + '</div>' +
+      '<div class="gfs-card-sub">' + escapeHtml(ruleSetSummary(item)) + '</div></div>' +
+      '<div class="gfs-card-actions"><button class="gfs-icon-btn" data-act="delete">删除</button></div></div>' +
+      '<div class="gfs-ruleset-grid">' +
+        '<div class="gfs-field"><label>名字</label><input class="gfs-input" name="tag" value="' + escapeHtml(item.tag || '') + '" placeholder="例如 cn-geosite" /></div>' +
+        '<div class="gfs-field"><label>链接</label><input class="gfs-input" name="url" value="' + escapeHtml(item.url || '') + '" placeholder="https://.../cn.srs" /></div>' +
+      '</div>' +
+      '<div class="gfs-ruleset-grid secondary">' +
+        '<div class="gfs-field"><label>文件类型</label><select class="gfs-ruleset-select" name="format">' + formatOptions + '</select></div>' +
+        '<div class="gfs-field"><label>下载节点</label><select class="gfs-ruleset-select" name="download_detour">' + detourOptions + '</select></div>' +
+      '</div>' +
+      '<div class="gfs-small-help">规则集固定按 remote 保存。这里只保留常用的 4 个字段：名字、链接、文件类型、下载节点。拖动卡片可以调整顺序。</div>';
+    card.addEventListener('dragstart', function() { state.drag = { kind: 'ruleset', index: index }; card.classList.add('dragging'); });
+    card.addEventListener('dragend', function() { state.drag = null; card.classList.remove('dragging'); card.classList.remove('drag-over'); });
+    card.addEventListener('dragover', function(ev) { ev.preventDefault(); card.classList.add('drag-over'); });
+    card.addEventListener('dragleave', function() { card.classList.remove('drag-over'); });
+    card.addEventListener('drop', function(ev) {
+      ev.preventDefault(); card.classList.remove('drag-over');
+      if (!state.drag || state.drag.kind !== 'ruleset' || state.drag.index === index) return;
+      reorderRuleSet(state.drag.index, index);
+    });
+    card.querySelector('[data-act="delete"]').addEventListener('click', function() {
+      state.configObj.route.rule_set.splice(index, 1);
+      renderRuleSetsEditor();
+      syncEditorFromObject(true);
+    });
+    Array.prototype.forEach.call(card.querySelectorAll('input, select'), function(node) {
+      node.addEventListener('input', function(){ setDirty(true); });
+      node.addEventListener('change', function(){ setDirty(true); });
+    });
+    return card;
+  }
+
+  function readRuleSetEditors() {
+    const arr = [];
+    forEachNode('#ruleSetEditorList .gfs-edit-card', function(card) {
+      arr.push(normalizeRuleSetEditor(card));
+    });
+    return arr;
+  }
+
+  function reorderRuleSet(fromIndex, toIndex) {
+    const arr = readRuleSetEditors();
+    const item = arr.splice(fromIndex, 1)[0];
+    arr.splice(toIndex, 0, item);
+    state.configObj.route.rule_set = arr;
+    syncEditorFromObject(true);
+    renderRuleSetsEditor();
+  }
+
+  function renderRuleSetsEditor() {
+    ensureConfigObj(state.configObj);
+    el.ruleSetEditorList.innerHTML = '';
+    if (!state.configObj.route.rule_set.length) {
+      el.ruleSetEditorList.innerHTML = '<div class="gfs-empty">当前没有规则集，点右上角“新增规则集”开始添加。</div>';
+      return;
+    }
+    state.configObj.route.rule_set.forEach(function(item, index) {
+      el.ruleSetEditorList.appendChild(createRuleSetCard(item, index));
+    });
+  }
+  function renderRouteRulesEditor() {
+    ensureConfigObj(state.configObj);
+    el.routeRuleEditorList.innerHTML = '';
+    if (!state.configObj.route.rules.length) {
+      el.routeRuleEditorList.innerHTML = '<div class="gfs-empty">当前没有路由规则，点右上角“新增路由规则”开始添加。</div>';
+      return;
+    }
+    state.configObj.route.rules.forEach(function(rule, index) {
+      el.routeRuleEditorList.appendChild(createRuleCard('route', rule, index));
+    });
+  }
+
+  function renderTabContent(tab) {
+    ensureConfigObj(state.configObj);
+    if (tab === 'dnsRules') renderDnsRulesEditor();
+    if (tab === 'dnsServers') renderDnsServersEditor();
+    if (tab === 'routeRules') renderRouteRulesEditor();
+    if (tab === 'ruleSets') renderRuleSetsEditor();
+    if (tab === 'json') syncEditorFromObject(false);
+  }
+
+  function syncCurrentTabToState() {
+    ensureConfigObj(state.configObj);
+    if (state.tab === 'json') {
+      parseEditorToState();
+    } else if (state.tab === 'dnsRules') {
+      state.configObj.dns.rules = readRuleEditors('dns');
+      syncEditorFromObject(false);
+    } else if (state.tab === 'dnsServers') {
+      state.configObj.dns.servers = readDnsServerEditors();
+      syncEditorFromObject(false);
+    } else if (state.tab === 'routeRules') {
+      state.configObj.route.rules = readRuleEditors('route');
+      syncEditorFromObject(false);
+    } else if (state.tab === 'ruleSets') {
+      state.configObj.route.rule_set = readRuleSetEditors();
+      syncEditorFromObject(false);
+    }
+  }
+
+  function selectTab(tab) {
+    try {
+      if (state.tab !== tab) syncCurrentTabToState();
+    } catch (e) {
+      showMessage(e.message, false);
+      return;
+    }
+    state.tab = tab;
+    forEachNode('.gfs-tab', function(btn) { btn.classList.toggle('active', btn.dataset.tab === tab); });
+    forEachNode('.tab-view', function(view) { view.classList.toggle('gfs-hidden', view.id !== 'view-' + tab); });
+    updatePanelHeader(tab);
+    renderTabContent(tab);
+  }
+
+  function selectPage(page) {
+    state.page = page;
+    forEachNode('.gfs-nav-item[data-page]', function(btn) { btn.classList.toggle('active', btn.dataset.page === page); });
+    forEachNode('.gfs-page-panel', function(panel) { panel.classList.toggle('active', panel.id === 'page-' + page); });
+    if (page === 'logs') refreshLogs().catch(function(err){ showMessage('日志读取失败：' + err.message, false); });
+  }
+
+  async function getJSON(url) {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data && data.message ? data.message : '请求失败');
+    return data;
+  }
+
+  async function postJSON(url, data) {
+    const res = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data || {}), credentials:'same-origin' });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out && out.message ? out.message : '请求失败');
+    return out;
+  }
+
+  async function refreshStatus() {
+    const data = await getJSON(urls.status);
+    renderModeStatus(data);
+    renderFiles(data.config_files || []);
+    renderStatsFromConfig();
+    return data;
+  }
+
+  async function refreshConfig() {
+    const data = await getJSON(urls.configGet);
+    state.activePath = data.active_target || data.config_path || '/etc/sing-box/config.json';
+    el.configPath.textContent = state.activePath;
+    el.editorPathMini.textContent = state.activePath;
+    el.editor.value = data.content || '';
+    el.editor.scrollTop = 0; el.editor.selectionStart = 0; el.editor.selectionEnd = 0;
+    parseEditorToState();
+    if (!state.activeMode || state.activeMode === 'unknown') {
+      state.activeMode = data.current_mode || deriveModeFromConfig(state.configObj);
+      el.currentModeTop.textContent = prettyMode(state.activeMode);
+      el.activeFileTop.textContent = state.activePath.split('/').pop() || '-';
+      el.switchTunBtn.classList.toggle('active', state.activeMode === 'tun');
+      el.switchTproxyBtn.classList.toggle('active', state.activeMode === 'tproxy');
+    }
+    setDirty(false);
+    renderStatsFromConfig();
+    renderTabContent(state.tab);
+    return data;
+  }
+
+  async function validateEditor() {
+    clearMessage();
+    try { syncCurrentTabToState(); } catch (e) { showMessage(e.message, false); return false; }
+    const data = await postJSON(urls.validate, { content: el.editor.value || '' });
+    showMessage(data.message || (data.ok ? 'JSON 校验通过。' : 'JSON 校验失败。'), !!data.ok);
+    return !!data.ok;
+  }
+
+  async function saveEditor(restart) {
+    clearMessage();
+    try { syncCurrentTabToState(); } catch (e) { showMessage(e.message, false); return; }
+    const data = await postJSON(urls.configSave, { content: el.editor.value || '', restart: !!restart });
+    showMessage(data.message || (data.ok ? '保存成功。' : '保存失败。'), !!data.ok);
+    if (data.ok) {
+      setDirty(false);
+      await refreshStatus();
+      await refreshConfig();
+    }
+  }
+
+  function formatEditor() {
+    try {
+      parseEditorToState();
+      syncEditorFromObject(true);
+      showMessage('JSON 已格式化。', true);
+    } catch (e) {
+      showMessage(e.message, false);
+    }
+  }
+
+  async function serviceCmd(cmd) {
+    clearMessage();
+    const data = await getJSON(urls.service + '?cmd=' + encodeURIComponent(cmd));
+    showMessage(data.message || '操作完成。', !!data.ok);
+    await refreshStatus();
+    if (state.page === 'logs') await refreshLogs();
+  }
+
+  async function switchMode(mode) {
+    clearMessage();
+    const data = await postJSON(urls.switchMode, { mode: mode });
+    showMessage(data.message || (data.ok ? '切换成功。' : '切换失败。'), !!data.ok);
+    if (data.ok) {
+      await refreshStatus();
+      await refreshConfig();
+      selectTab('json');
+    }
+  }
+
+  async function importFromUrl(saveNow) {
+    const url = document.getElementById('importUrl') ? document.getElementById('importUrl').value.trim() : '';
+    if (!url) { showMessage('请先输入配置链接。', false); return; }
+    const data = await postJSON(urls.importUrl, { url: url });
+    if (!data.ok) { showMessage(data.message || '下载失败。', false); return; }
+    el.editor.value = data.content || '';
+    el.editor.scrollTop = 0; el.editor.selectionStart = 0; el.editor.selectionEnd = 0;
+    parseEditorToState();
+    renderTabContent(state.tab);
+    setDirty(true);
+    showMessage(saveNow ? '远程配置已下载，准备覆盖保存。' : '远程配置已下载到编辑器。', true);
+    selectPage('overview');
+    selectTab('json');
+    if (saveNow) await saveEditor(false);
+  }
+
+  async function saveSubscriptionInput() {
+    const name = document.getElementById('subscriptionName').value.trim() || '默认订阅';
+    const url = document.getElementById('subscriptionUrl').value.trim();
+    const data = await postJSON(urls.subscriptionSave, { name: name, url: url });
+    renderSubscriptionInfo((data && data.subscription) || {});
+    showMessage(data.message || (data.ok ? '订阅已保存。' : '订阅保存失败。'), !!data.ok);
+  }
+
+  async function fetchSubscription(applyNow) {
+    const source = document.getElementById('subscriptionUrl').value.trim();
+    if (!source) { showMessage('请先输入订阅地址或节点链接。', false); return; }
+    const data = await postJSON(urls.subscriptionFetch, { url: source, apply: !!applyNow });
+    if (!data.ok) {
+      showMessage(data.message || '订阅处理失败。', false);
+      return;
+    }
+    renderSubscriptionInfo((data && data.subscription) || {});
+    if (data.content) {
+      el.editor.value = data.content;
+      parseEditorToState();
+      renderTabContent(state.tab);
+      setDirty(!applyNow);
+      selectPage('overview');
+      selectTab('json');
+    }
+    let msg = data.message || (applyNow ? '订阅已写入当前配置。' : '订阅已加载到编辑器。');
+    if (data.imported_count) msg += '（导入节点 ' + data.imported_count + ' 个）';
+    if (Array.isArray(data.warnings) && data.warnings.length) msg += '；提示：' + data.warnings.join('；');
+    showMessage(msg, true);
+    await refreshStatus();
+    if (applyNow) await refreshConfig();
+  }
+
+  function exportCurrent() {
+    const blob = new Blob([el.editor.value || ''], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (el.configPath.textContent.split('/').pop() || 'config.json');
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+  }
+
+  function translateLogMessage(msg) {
+    const rules = [
+      [/FATAL/g, '致命错误'], [/ERROR/g, '错误'], [/WARN(?:ING)?/g, '警告'], [/INFO/g, '信息'],
+      [/start service/g, '启动服务'], [/post-start/g, '启动后处理'], [/auto-redirect/g, '自动重定向'],
+      [/setup nftables/g, '设置 nftables'], [/configure openwrt firewall4/g, '配置 OpenWrt firewall4'],
+      [/reload fw4 rules/g, '重载 fw4 规则'], [/The fw4 firewall does not appear to be loaded\./g, 'fw4 防火墙似乎未加载。'],
+      [/service failed to start/g, '服务启动失败'], [/bind: address already in use/g, '端口已被占用'],
+      [/crash loop/g, '崩溃循环'], [/inbound\/tun\[tun-in\]/g, 'TUN 入站(tun-in)'], [/inbound\/tproxy\[tproxy-in\]/g, 'TProxy 入站(tproxy-in)']
+    ];
+    let out = msg || '';
+    rules.forEach(function(rule){ out = out.replace(rule[0], rule[1]); });
+    return out;
+  }
+
+  function parseLogLevel(line) {
+    if (/daemon\.err|FATAL|ERROR/i.test(line)) return 'error';
+    if (/daemon\.warn|WARN/i.test(line)) return 'warn';
+    if (/daemon\.debug/i.test(line)) return 'debug';
+    return 'info';
+  }
+
+  function levelText(level) {
+    if (level === 'error') return '错误';
+    if (level === 'warn') return '警告';
+    if (level === 'debug') return '调试';
+    return '信息';
+  }
+
+  function renderLogs(raw) {
+    const lines = String(raw || '').split(/\r?\n/).filter(Boolean);
+    if (!lines.length) {
+      el.logListWrap.innerHTML = '<div class="gfs-empty">当前没有 sing-box 日志。</div>';
+      return;
+    }
+    el.logListWrap.innerHTML = lines.reverse().map(function(line) {
+      const m = line.match(/^(.*?)\s+(daemon\.[a-z]+)\s+sing-box\[[^\]]+\]:\s*(.*)$/i);
+      const time = m ? m[1] : '';
+      const msg = m ? m[3] : line;
+      const level = parseLogLevel(line);
+      return '<div class="gfs-log-item"><div class="gfs-log-meta"><span class="gfs-level ' + level + '">' + levelText(level) + '</span><span class="gfs-log-time">' + escapeHtml(time || '无时间信息') + '</span></div><div class="gfs-log-text">' + escapeHtml(translateLogMessage(msg)) + '</div></div>';
+    }).join('');
+  }
+
+  async function refreshLogs() {
+    const lines = document.getElementById('logLines').value || '200';
+    const data = await getJSON(urls.logs + '?lines=' + encodeURIComponent(lines));
+    renderLogs(data.logs || '');
+  }
+
+  function addDnsRule() {
+    ensureConfigObj(state.configObj);
+    state.configObj.dns.rules.push({ action: 'route', server: 'google' });
+    renderDnsRulesEditor();
+    syncEditorFromObject(true);
+  }
+
+  function addRouteRule() {
+    ensureConfigObj(state.configObj);
+    state.configObj.route.rules.push({ outbound: '🚀 手动选择' });
+    renderRouteRulesEditor();
+    syncEditorFromObject(true);
+  }
+
+  function addDnsServer() {
+    ensureConfigObj(state.configObj);
+    state.configObj.dns.servers.push({ tag: 'new-server', type: 'udp', server: '8.8.8.8' });
+    renderDnsServersEditor();
+    syncEditorFromObject(true);
+  }
+
+  forEachNode('.gfs-nav-item[data-page]', function(btn) {
+    btn.addEventListener('click', function(){ selectPage(btn.dataset.page); });
+  });
+  forEachNode('.gfs-tab', function(btn) {
+    btn.addEventListener('click', function(){ selectTab(btn.dataset.tab); });
+  });
+
+  document.getElementById('refreshAllBtn').addEventListener('click', async function(){ clearMessage(); await refreshStatus(); await refreshConfig(); if (state.page === 'logs') await refreshLogs(); });
+  document.getElementById('formatBtn').addEventListener('click', formatEditor);
+  document.getElementById('validateBtn').addEventListener('click', validateEditor);
+  document.getElementById('saveBtn').addEventListener('click', function(){ saveEditor(false); });
+  document.getElementById('saveRestartBtn').addEventListener('click', function(){ saveEditor(true); });
+  document.getElementById('startBtn').addEventListener('click', function(){ serviceCmd('start'); });
+  document.getElementById('stopBtn').addEventListener('click', function(){ serviceCmd('stop'); });
+  document.getElementById('restartBtn').addEventListener('click', function(){ serviceCmd('restart'); });
+  document.getElementById('enableBtn').addEventListener('click', function(){ serviceCmd('enable'); });
+  document.getElementById('disableBtn').addEventListener('click', function(){ serviceCmd('disable'); });
+  document.getElementById('startBtn2').addEventListener('click', function(){ serviceCmd('start'); });
+  document.getElementById('stopBtn2').addEventListener('click', function(){ serviceCmd('stop'); });
+  document.getElementById('restartBtn2').addEventListener('click', function(){ serviceCmd('restart'); });
+  document.getElementById('enableBtn2').addEventListener('click', function(){ serviceCmd('enable'); });
+  document.getElementById('disableBtn2').addEventListener('click', function(){ serviceCmd('disable'); });
+  document.getElementById('logsBtn').addEventListener('click', refreshLogs);
+  document.getElementById('exportBtn').addEventListener('click', exportCurrent);
+  document.getElementById('openSettingsBtn').addEventListener('click', function(){ selectPage('settings'); showMessage('已切到设置页。', true); });
+  document.getElementById('advancedBtn').addEventListener('click', function(){ selectPage('settings'); showMessage('高级设置先放到“设置”页里处理。', true); });
+  document.getElementById('subscriptionSaveBtn').addEventListener('click', saveSubscriptionInput);
+  document.getElementById('subscriptionFetchBtn').addEventListener('click', function(){ fetchSubscription(false); });
+  document.getElementById('subscriptionApplyBtn').addEventListener('click', function(){ fetchSubscription(true); });
+  ['subscriptionName','subscriptionUrl'].forEach(function(id){ var node=document.getElementById(id); if(node){ node.addEventListener('input', function(){ node.dataset.touched='1'; }); }});
+  document.getElementById('addDnsRuleBtn').addEventListener('click', addDnsRule);
+  document.getElementById('addRouteRuleBtn').addEventListener('click', addRouteRule);
+  document.getElementById('addDnsServerBtn').addEventListener('click', addDnsServer);
+  el.switchTunBtn.addEventListener('click', function(){ switchMode('tun'); });
+  el.switchTproxyBtn.addEventListener('click', function(){ switchMode('tproxy'); });
+  (function(n){ if(n) n.addEventListener('click', function(){ importFromUrl(false); }); })(document.getElementById('importBtn'));
+  (function(n){ if(n) n.addEventListener('click', function(){ importFromUrl(true); }); })(document.getElementById('remoteDownloadBtn'));
+  document.getElementById('fullscreenBtn').addEventListener('click', function(){ el.editor.classList.toggle('gfs-editor-full'); el.editor.style.minHeight = el.editor.style.minHeight === '78vh' ? '440px' : '78vh'; });
+
+  document.getElementById('fileInput').addEventListener('change', function(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function() {
+      el.editor.value = reader.result || '';
+      parseEditorToState();
+      setDirty(true);
+      renderTabContent(state.tab);
+      selectPage('overview');
+      selectTab('json');
+      showMessage('本地 JSON 已导入到编辑器。', true);
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  el.editor.addEventListener('input', function() {
+    try { parseEditorToState(); } catch (e) {}
+    setDirty(true);
+    renderStatsFromConfig();
+  });
+
+  (async function initPage(){
+    let cfgErr = null, statusErr = null;
+    try { await refreshConfig(); } catch (e) { cfgErr = e; }
+    try { await refreshStatus(); } catch (e) { statusErr = e; }
+    selectPage('overview');
+    selectTab('json');
+    if (cfgErr && statusErr) showMessage('初始化失败：' + cfgErr.message + '；' + statusErr.message, false);
+    else if (cfgErr) showMessage('配置读取失败：' + cfgErr.message, false);
+    else if (statusErr) showMessage('状态读取失败：' + statusErr.message, false);
+  })();
+})();
+</script>
+<%+footer%>

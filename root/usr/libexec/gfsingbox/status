@@ -1,0 +1,129 @@
+#!/bin/sh
+. /usr/libexec/gfsingbox/lib_escape.sh
+
+cfg_get() {
+  uci -q get "gfsingbox.main.$1" 2>/dev/null
+}
+
+mode_of() {
+  file="$1"
+  [ -f "$file" ] || { printf 'missing'; return; }
+  has_tun=0
+  has_tproxy=0
+  grep -q '"type"[[:space:]]*:[[:space:]]*"tun"' "$file" 2>/dev/null && has_tun=1
+  grep -q '"type"[[:space:]]*:[[:space:]]*"tproxy"' "$file" 2>/dev/null && has_tproxy=1
+  if [ "$has_tun" -eq 1 ] && [ "$has_tproxy" -eq 0 ]; then printf 'tun'; return; fi
+  if [ "$has_tproxy" -eq 1 ] && [ "$has_tun" -eq 0 ]; then printf 'tproxy'; return; fi
+  if [ "$has_tun" -eq 1 ] && [ "$has_tproxy" -eq 1 ]; then printf 'mixed'; return; fi
+  printf 'unknown'
+}
+
+CONFIG_PATH="$(cfg_get config_path)"
+[ -n "$CONFIG_PATH" ] || CONFIG_PATH="/etc/sing-box/config.json"
+TUN_PATH="$(cfg_get tun_config_path)"
+[ -n "$TUN_PATH" ] || TUN_PATH="/etc/sing-box/config.tun.json"
+TPROXY_PATH="$(cfg_get tproxy_config_path)"
+[ -n "$TPROXY_PATH" ] || TPROXY_PATH="/etc/sing-box/config.tproxy.json"
+SUB_NAME="$(cfg_get subscription_name)"
+[ -n "$SUB_NAME" ] || SUB_NAME="默认订阅"
+SUB_URL="$(cfg_get subscription_url)"
+SUB_LAST_UPDATE="$(cfg_get subscription_last_update)"
+SUB_LAST_RESULT="$(cfg_get subscription_last_result)"
+
+ACTIVE_TARGET="$(readlink -f "$CONFIG_PATH" 2>/dev/null)"
+[ -n "$ACTIVE_TARGET" ] || ACTIVE_TARGET="$CONFIG_PATH"
+
+SERVICE_SCRIPT=""
+[ -x /etc/init.d/sing-box ] && SERVICE_SCRIPT="/etc/init.d/sing-box"
+SINGBOX_BIN="$(command -v sing-box 2>/dev/null)"
+
+RUNNING=false
+pid="$(pidof sing-box 2>/dev/null | awk '{print $1}')"
+[ -n "$pid" ] && RUNNING=true
+
+ENABLED=false
+if [ -x /etc/init.d/sing-box ] && /etc/init.d/sing-box enabled >/dev/null 2>&1; then
+  ENABLED=true
+fi
+
+UPTIME=""
+if [ -n "$pid" ] && [ -r "/proc/$pid/stat" ] && [ -r /proc/uptime ]; then
+  start_ticks="$(awk '{print $22}' "/proc/$pid/stat" 2>/dev/null)"
+  hz="$(getconf CLK_TCK 2>/dev/null)"
+  [ -n "$hz" ] || hz=100
+  up_now="$(cut -d. -f1 /proc/uptime 2>/dev/null)"
+  if [ -n "$start_ticks" ] && [ -n "$up_now" ]; then
+    start_sec=$((start_ticks / hz))
+    UPTIME=$((up_now - start_sec))
+    [ "$UPTIME" -lt 0 ] && UPTIME=""
+  fi
+fi
+
+CURRENT_MODE="$(mode_of "$ACTIVE_TARGET")"
+TUN_MODE="$(mode_of "$TUN_PATH")"
+TPROXY_MODE="$(mode_of "$TPROXY_PATH")"
+
+CONTENT=""
+[ -f "$ACTIVE_TARGET" ] && CONTENT="$(cat "$ACTIVE_TARGET" 2>/dev/null)"
+NODE_COUNT="$(printf '%s' "$CONTENT" | grep -c '"type"[[:space:]]*:[[:space:]]*"\(vless\|vmess\|trojan\|shadowsocks\|tuic\|hysteria\|hysteria2\|wireguard\|socks\|http\)"')"
+OUTBOUND_COUNT="$(printf '%s' "$CONTENT" | grep -c '"outbound"[[:space:]]*:')"
+DNS_SERVER_COUNT="$(printf '%s' "$CONTENT" | grep -c '"server"[[:space:]]*:')"
+RULESET_COUNT="$(printf '%s' "$CONTENT" | grep -c '"rule_set"[[:space:]]*:')"
+
+DIR="${CONFIG_PATH%/*}"
+[ -n "$DIR" ] || DIR="/etc/sing-box"
+CONFIG_FILES='['
+first=1
+for path in "$DIR"/*.json; do
+  [ -e "$path" ] || continue
+  [ -f "$path" ] || continue
+  name="${path##*/}"
+  mode="$(mode_of "$path")"
+  active=false
+  [ "$path" = "$ACTIVE_TARGET" ] && active=true
+  item="{"
+  item="$item\"path\":\"$(printf '%s' "$path" | json_escape)\""
+  item="$item,\"name\":\"$(printf '%s' "$name" | json_escape)\""
+  item="$item,\"mode\":\"$(printf '%s' "$mode" | json_escape)\""
+  item="$item,\"active\":$active}"
+  if [ $first -eq 1 ]; then
+    CONFIG_FILES="$CONFIG_FILES$item"
+    first=0
+  else
+    CONFIG_FILES="$CONFIG_FILES,$item"
+  fi
+done
+CONFIG_FILES="$CONFIG_FILES]"
+
+printf '{'
+printf '"running":%s,' "$RUNNING"
+printf '"enabled":%s,' "$ENABLED"
+if [ -n "$UPTIME" ]; then
+  printf '"uptime_seconds":%s,' "$UPTIME"
+else
+  printf '"uptime_seconds":null,'
+fi
+emit_str "config_path" "$CONFIG_PATH"; printf ','
+emit_str "active_target" "$ACTIVE_TARGET"; printf ','
+printf '"config_is_symlink":%s,' "$( [ -L "$CONFIG_PATH" ] && echo true || echo false )"
+printf '"config_exists":%s,' "$( [ -e "$ACTIVE_TARGET" ] && echo true || echo false )"
+emit_str "service_script" "$SERVICE_SCRIPT"; printf ','
+emit_str "singbox_bin" "$SINGBOX_BIN"; printf ','
+emit_str "current_mode" "$CURRENT_MODE"; printf ','
+emit_str "tun_config_path" "$TUN_PATH"; printf ','
+emit_str "tun_config_mode" "$TUN_MODE"; printf ','
+emit_str "tproxy_config_path" "$TPROXY_PATH"; printf ','
+emit_str "tproxy_config_mode" "$TPROXY_MODE"; printf ','
+printf '"config_files":%s,' "$CONFIG_FILES"
+printf '"subscription":{'
+emit_str "name" "$SUB_NAME"; printf ','
+emit_str "url" "$SUB_URL"; printf ','
+emit_str "last_update" "$SUB_LAST_UPDATE"; printf ','
+emit_str "last_result" "$SUB_LAST_RESULT"
+printf '},'
+printf '"stats":{'
+printf '"nodes":%s,' "${NODE_COUNT:-0}"
+printf '"outbounds":%s,' "${OUTBOUND_COUNT:-0}"
+printf '"dns_servers":%s,' "${DNS_SERVER_COUNT:-0}"
+printf '"rule_sets":%s' "${RULESET_COUNT:-0}"
+printf '}}'

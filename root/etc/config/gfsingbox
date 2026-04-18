@@ -1,0 +1,11 @@
+config gfsingbox 'main'
+	option config_path '/etc/sing-box/config.json'
+	option tun_config_path '/etc/sing-box/config.tun.json'
+	option tproxy_config_path '/etc/sing-box/config.tproxy.json'
+	option log_lines '200'
+	option import_timeout '30'
+
+	option subscription_name '默认订阅'
+	option subscription_url ''
+	option subscription_last_update ''
+	option subscription_last_result ''

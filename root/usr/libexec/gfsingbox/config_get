@@ -1,0 +1,44 @@
+#!/bin/sh
+. /usr/libexec/gfsingbox/lib_escape.sh
+
+cfg_get() {
+  uci -q get "gfsingbox.main.$1" 2>/dev/null
+}
+
+mode_of() {
+  file="$1"
+  [ -f "$file" ] || { printf 'missing'; return; }
+  has_tun=0
+  has_tproxy=0
+  grep -q '"type"[[:space:]]*:[[:space:]]*"tun"' "$file" 2>/dev/null && has_tun=1
+  grep -q '"type"[[:space:]]*:[[:space:]]*"tproxy"' "$file" 2>/dev/null && has_tproxy=1
+  if [ "$has_tun" -eq 1 ] && [ "$has_tproxy" -eq 0 ]; then printf 'tun'; return; fi
+  if [ "$has_tproxy" -eq 1 ] && [ "$has_tun" -eq 0 ]; then printf 'tproxy'; return; fi
+  if [ "$has_tun" -eq 1 ] && [ "$has_tproxy" -eq 1 ]; then printf 'mixed'; return; fi
+  printf 'unknown'
+}
+
+CONFIG_PATH="$(cfg_get config_path)"
+[ -n "$CONFIG_PATH" ] || CONFIG_PATH="/etc/sing-box/config.json"
+ACTIVE_TARGET="$(readlink -f "$CONFIG_PATH" 2>/dev/null)"
+[ -n "$ACTIVE_TARGET" ] || ACTIVE_TARGET="$CONFIG_PATH"
+CONTENT=""
+[ -f "$ACTIVE_TARGET" ] && CONTENT="$(cat "$ACTIVE_TARGET" 2>/dev/null)"
+CURRENT_MODE="$(mode_of "$ACTIVE_TARGET")"
+
+NODE_COUNT="$(printf '%s' "$CONTENT" | grep -c '"type"[[:space:]]*:[[:space:]]*"\(vless\|vmess\|trojan\|shadowsocks\|tuic\|hysteria\|hysteria2\|wireguard\|socks\|http\)"')"
+OUTBOUND_COUNT="$(printf '%s' "$CONTENT" | grep -c '"outbound"[[:space:]]*:')"
+DNS_SERVER_COUNT="$(printf '%s' "$CONTENT" | grep -c '"server"[[:space:]]*:')"
+RULESET_COUNT="$(printf '%s' "$CONTENT" | grep -c '"rule_set"[[:space:]]*:')"
+
+printf '{'
+emit_str "config_path" "$CONFIG_PATH"; printf ','
+emit_str "active_target" "$ACTIVE_TARGET"; printf ','
+emit_str "content" "$CONTENT"; printf ','
+emit_str "current_mode" "$CURRENT_MODE"; printf ','
+printf '"stats":{'
+printf '"nodes":%s,' "${NODE_COUNT:-0}"
+printf '"outbounds":%s,' "${OUTBOUND_COUNT:-0}"
+printf '"dns_servers":%s,' "${DNS_SERVER_COUNT:-0}"
+printf '"rule_sets":%s' "${RULESET_COUNT:-0}"
+printf '}}'
